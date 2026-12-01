@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudySprout — Smart Student Learning Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Bengali', 'Noto Sans Devanagari', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f0fdf4; }
+    ::-webkit-scrollbar-thumb { background: #86efac; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #16a34a; }
+  </style>
+</head>
+<body class="bg-white text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-800">
+
+  <!-- Welcome Language Selection Banner -->
+  <div id="welcomeLangBanner" class="bg-brand-800 text-white py-2.5 px-4 text-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-brand-400 animate-pulse"></span>
+        <span id="bannerPrompt">Choose your preferred study language / ভাষা নির্বাচন করুন / भाषा चुनें:</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="setSiteLanguage('en')" class="lang-pill px-3 py-1 rounded-full text-xs font-semibold bg-white text-brand-800 transition">English</button>
+        <button onclick="setSiteLanguage('bn')" class="lang-pill px-3 py-1 rounded-full text-xs font-semibold bg-brand-700 hover:bg-brand-600 text-white transition">বাংলা</button>
+        <button onclick="setSiteLanguage('hi')" class="lang-pill px-3 py-1 rounded-full text-xs font-semibold bg-brand-700 hover:bg-brand-600 text-white transition">हिन्दी</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-brand-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm">
+          S
+        </div>
+        <div>
+          <span class="text-xl font-extrabold tracking-tight text-slate-900">Study<span class="text-brand-600">Sprout</span></span>
+          <span class="hidden sm:block text-[11px] text-slate-500 -mt-1" data-i18n="tagline">Learn Smart. Grow Daily.</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#categories" class="hover:text-brand-600 transition" data-i18n="navSubjects">Subjects</a>
+        <a href="#programming-hub" class="hover:text-brand-600 transition" data-i18n="navProgramming">Programming & IT</a>
+        <a href="#others-news" onclick="selectUserType('others')" class="hover:text-brand-600 transition" data-i18n="navNews">Daily News</a>
+        <a href="#feedback" class="hover:text-brand-600 transition" data-i18n="navFeedback">Suggestions</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <!-- Compact Language Dropdown -->
+        <select id="navLangSelect" onchange="setSiteLanguage(this.value)" aria-label="Select Language"
+          class="text-xs sm:text-sm font-semibold border border-brand-200 bg-brand-50 text-brand-800 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <option value="en">EN</option>
+          <option value="bn">বাংলা</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+
+        <!-- Progress Badge -->
+        <button onclick="openProgressModal()" class="hidden sm:flex items-center gap-1.5 text-xs font-semibold bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 px-3 py-2 rounded-lg transition">
+          <span>📊</span>
+          <span id="navProgressText">0 Completed</span>
+        </button>
+
+        <!-- Optional Login Button -->
+        <button id="authBtn" onclick="openLoginModal()" class="bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg shadow-sm transition">
+          <span data-i18n="loginBtn">Optional Login</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="bg-gradient-to-b from-brand-50 via-white to-white pt-10 pb-12 px-4 sm:px-6 lg:px-8 border-b border-brand-100">
+    <div class="max-w-7xl mx-auto text-center">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-100 text-brand-800 text-xs font-semibold mb-4">
+        <span>🌱</span>
+        <span data-i18n="heroBadge">Free Study Platform • Notes, Practice, Quizzes & AI Tutor</span>
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight" data-i18n="heroTitle">
+        Your All-in-One Study Companion for School, College & Tech
+      </h1>
+      <p class="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto" data-i18n="heroSubtitle">
+        Access structured notes, practice questions, interactive quizzes, daily current affairs, and an AI Doubt Solver — completely free with optional progress sync.
+      </p>
+
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <a href="#categories" class="px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-sm transition" data-i18n="startLearningBtn">
+          Start Studying Now
+        </a>
+        <button onclick="toggleChat(true)" class="px-6 py-3 rounded-xl bg-white hover:bg-brand-50 text-brand-700 border border-brand-300 font-semibold transition flex items-center gap-2">
+          <span>🤖</span>
+          <span data-i18n="askAiHeroBtn">Ask AI Doubt Solver</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 1: User Type & Class/Level Selector -->
+  <section id="categories" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="text-center mb-8">
+      <h2 class="text-2xl sm:text-3xl font-bold text-slate-900" data-i18n="chooseLearnerTitle">1. Select Your Student Category</h2>
+      <p class="text-slate-600 mt-1 text-sm sm:text-base" data-i18n="chooseLearnerSub">Subjects, notes, and quizzes automatically adapt to your level.</p>
+    </div>
+
+    <!-- Primary Category Tabs -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
+      <button onclick="selectUserType('school')" id="tab-school"
+        class="user-type-card p-5 rounded-2xl border-2 border-brand-600 bg-brand-50 text-left transition shadow-sm">
+        <div class="text-2xl mb-1">🏫</div>
+        <div class="font-bold text-slate-900 text-lg" data-i18n="catSchool">School Student</div>
+        <div class="text-xs text-slate-600 mt-0.5" data-i18n="catSchoolDesc">Class 1–10 & Class 11–12</div>
+      </button>
+
+      <button onclick="selectUserType('college')" id="tab-college"
+        class="user-type-card p-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-300 text-left transition">
+        <div class="text-2xl mb-1">🎓</div>
+        <div class="font-bold text-slate-900 text-lg" data-i18n="catCollege">College Student</div>
+        <div class="text-xs text-slate-600 mt-0.5" data-i18n="catCollegeDesc">Undergraduate (UG) & Postgraduate (PG)</div>
+      </button>
+
+      <button onclick="selectUserType('others')" id="tab-others"
+        class="user-type-card p-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-300 text-left transition">
+        <div class="text-2xl mb-1">📰</div>
+        <div class="font-bold text-slate-900 text-lg" data-i18n="catOthers">Others & Daily News</div>
+        <div class="text-xs text-slate-600 mt-0.5" data-i18n="catOthersDesc">Daily Important News, Summaries & General Skills</div>
+      </button>
+    </div>
+
+    <!-- Sub-level Pills (Dynamically rendered for School / College) -->
+    <div id="subLevelContainer" class="mt-6 flex flex-wrap items-center justify-center gap-2.5"></div>
+
+    <!-- Subjects Grid -->
+    <div id="subjectsSection" class="mt-10">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <h3 id="subjectsHeading" class="text-xl font-bold text-slate-900">Subjects for Class 1–10</h3>
+        <span class="text-xs font-medium text-brand-700 bg-brand-50 border border-brand-200 px-3 py-1 rounded-full" data-i18n="includesTag">
+          Includes: Notes • Practice Questions • Quiz
+        </span>
+      </div>
+      <div id="subjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </div>
+
+    <!-- Others Section: Daily Important News & Multilingual Summaries -->
+    <div id="others-news" class="hidden mt-10">
+      <div class="bg-brand-50 border border-brand-200 rounded-2xl p-6 mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-700">Daily Current Affairs & Editorial Digest</span>
+          <h3 class="text-2xl font-bold text-slate-900 mt-1" data-i18n="newsSectionTitle">Today's Important Articles & Quick Summaries</h3>
+          <p class="text-sm text-slate-600 mt-1" data-i18n="newsSectionSub">Read full articles or bulleted summaries. Switch any article between English, Bengali, and Hindi anytime.</p>
+        </div>
+        <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-brand-200">
+          <span class="text-xs font-semibold text-slate-600">Default Article Language:</span>
+          <select id="globalNewsLang" onchange="setAllNewsLanguage(this.value)" class="text-xs font-bold text-brand-700 bg-transparent focus:outline-none">
+            <option value="en">English</option>
+            <option value="bn">বাংলা (Bengali)</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="newsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- Dedicated Programming, Web Dev & Basic Computer Course Section -->
+  <section id="programming-hub" class="bg-brand-50/60 border-y border-brand-100 py-14 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-700 bg-brand-100 px-3 py-1 rounded-full">Tech & Computer Hub</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2" data-i18n="progHubTitle">Programming, Web Development & Basic Computer Course</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1" data-i18n="progHubSub">
+            Complete notes, code examples, practice problems & quizzes for C, C++, Python, Java, JavaScript, Web Dev, Basic Computer (CPU, Word, Excel), DSA, MATLAB, Linux, Cybersecurity & AI.
+          </p>
+        </div>
+        <input type="text" id="progSearch" oninput="renderProgrammingGrid()" placeholder="Search language or topic (e.g., Excel, C++, AI)..."
+          class="w-full sm:w-72 px-4 py-2.5 text-sm bg-white border border-brand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+      </div>
+
+      <div id="programmingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </div>
+  </section>
+
+  <!-- User Suggestions & Issue Reporting Section -->
+  <section id="feedback" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="bg-white border border-brand-200 rounded-3xl p-6 sm:p-10 shadow-sm">
+      <div class="text-center max-w-xl mx-auto mb-6">
+        <span class="text-2xl">💡</span>
+        <h2 class="text-2xl font-bold text-slate-900 mt-1" data-i18n="feedbackTitle">Found an Error or Have a Suggestion?</h2>
+        <p class="text-sm text-slate-600 mt-1" data-i18n="feedbackSub">Help us improve StudySprout! Report any wrong answer, broken note, or request new topics.</p>
+      </div>
+
+      <form onsubmit="submitFeedback(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Your Name (Optional)</label>
+            <input type="text" id="fbName" placeholder="e.g., Rahul Sharma"
+              class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <select id="fbType" class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="Suggestion">Feature / Topic Suggestion</option>
+              <option value="Correction">Report Wrong Note / Quiz Answer</option>
+              <option value="Bug">Website Issue / Bug</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Message / Details *</label>
+          <textarea id="fbMessage" rows="3" required placeholder="Tell us what we should fix or add..."
+            class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+        </div>
+        <div class="flex items-center justify-between gap-4">
+          <span id="fbStatus" class="text-sm font-medium text-brand-700"></span>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition">
+            Submit Feedback
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer with Developer Details -->
+  <footer class="bg-slate-900 text-slate-300 pt-12 pb-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
+      <div>
+        <div class="flex items-center gap-2 text-white font-extrabold text-xl">
+          <span class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-base">S</span>
+          <span>StudySprout</span>
+        </div>
+        <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+          Empowering school students, college learners, and lifelong enthusiasts with free notes, quizzes, programming guides, daily news summaries, and AI doubt support.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-3">Quick Links</h4>
+        <ul class="space-y-2 text-sm text-slate-400">
+          <li><a href="#categories" onclick="selectUserType('school')" class="hover:text-brand-400 transition">School (Class 1–10 & 11–12)</a></li>
+          <li><a href="#categories" onclick="selectUserType('college')" class="hover:text-brand-400 transition">College (UG & PG)</a></li>
+          <li><a href="#programming-hub" class="hover:text-brand-400 transition">Programming & Basic Computer Course</a></li>
+          <li><a href="#others-news" onclick="selectUserType('others')" class="hover:text-brand-400 transition">Daily News & Summaries</a></li>
+        </ul>
+      </div>
+
+      <!-- Developer Details -->
+      <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-brand-400">Developer Details</span>
+        <h4 class="text-white font-bold text-lg mt-1">Suman Kumbhakar</h4>
+        <div class="mt-3 space-y-2 text-sm">
+          <a href="mailto:sumankumbhakar04@gmail.com" class="flex items-center gap-2 text-slate-300 hover:text-brand-400 transition break-all">
+            <span>📧</span>
+            <span>sumankumbhakar04@gmail.com</span>
+          </a>
+          <a href="https://www.linkedin.com/in/suman-kumbhakar/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-slate-300 hover:text-brand-400 transition">
+            <span>🔗</span>
+            <span>linkedin.com/in/suman-kumbhakar</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto pt-6 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2">
+      <span>© 2026 StudySprout. Designed & Developed by Suman Kumbhakar.</span>
+      <span>Languages: English • বাংলা • हिन्दी</span>
+    </div>
+  </footer>
+
+  <!-- Subject Workspace Modal (Notes | Practice Questions | Quiz) -->
+  <div id="subjectModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-brand-200">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-brand-50 border-b border-brand-200 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span id="modalSubjectIcon" class="text-3xl">📘</span>
+          <div>
+            <h3 id="modalSubjectTitle" class="text-xl font-bold text-slate-900">Subject Name</h3>
+            <p id="modalSubjectMeta" class="text-xs text-slate-600">Level • Notes, Practice & Quiz</p>
+          </div>
+        </div>
+        <button onclick="closeSubjectModal()" class="w-9 h-9 rounded-full bg-white hover:bg-slate-100 text-slate-600 font-bold flex items-center justify-center border border-slate-200">✕</button>
+      </div>
+
+      <!-- Mode Tabs -->
+      <div class="px-6 pt-3 bg-white border-b border-slate-200 flex gap-2">
+        <button onclick="switchSubjectTab('notes')" id="subTab-notes" class="sub-tab px-4 py-2.5 text-sm font-bold border-b-2 border-brand-600 text-brand-700">
+          📖 Study Notes
+        </button>
+        <button onclick="switchSubjectTab('practice')" id="subTab-practice" class="sub-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+          ✍️ Practice Questions
+        </button>
+        <button onclick="switchSubjectTab('quiz')" id="subTab-quiz" class="sub-tab px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+          🏆 Quiz
+        </button>
+      </div>
+
+      <!-- Modal Content Body -->
+      <div id="modalSubjectBody" class="p-6 overflow-y-auto flex-1 space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Full News Reader Modal -->
+  <div id="newsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl max-h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-brand-200">
+      <div class="px-6 py-4 bg-brand-50 border-b border-brand-200 flex items-center justify-between gap-3">
+        <span id="newsModalCategory" class="text-xs font-bold uppercase tracking-wider text-brand-700 bg-brand-100 px-2.5 py-1 rounded-full">National</span>
+        <div class="flex items-center gap-2">
+          <button onclick="switchModalArticleLang('en')" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-brand-200 hover:bg-brand-100">English</button>
+          <button onclick="switchModalArticleLang('bn')" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-brand-200 hover:bg-brand-100">বাংলা</button>
+          <button onclick="switchModalArticleLang('hi')" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-brand-200 hover:bg-brand-100">हिन्दी</button>
+          <button onclick="closeNewsModal()" class="ml-2 w-8 h-8 rounded-full bg-white text-slate-600 font-bold border border-slate-200">✕</button>
+        </div>
+      </div>
+      <div id="newsModalBody" class="p-6 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Optional Login Modal -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 sm:p-8 border border-brand-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-bold text-slate-900">Optional Student Login</h3>
+        <button onclick="closeLoginModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 mb-5">
+        Logging in is completely optional. Sign in with your Mobile Number or Email ID to save your completed notes and quiz scores.
+      </p>
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Student Name</label>
+          <input type="text" id="loginName" required placeholder="Enter your name"
+            class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number or Email ID</label>
+          <input type="text" id="loginContact" required placeholder="e.g., 9876543210 or student@email.com"
+            class="w-full px-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition">
+          Save & Sync My Progress
+        </button>
+      </form>
+      <div id="logoutSection" class="hidden mt-4 pt-4 border-t border-slate-100 text-center">
+        <button onclick="handleLogout()" class="text-xs font-semibold text-red-600 hover:underline">Log out from this device</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Modal -->
+  <div id="progressModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 border border-brand-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-xl font-bold text-slate-900">Your Learning Progress</h3>
+        <button onclick="closeProgressModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div id="progressDetails" class="space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Floating AI Doubt Solver Chatbot -->
+  <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <!-- Chat Window -->
+    <div id="aiChatWindow" class="hidden mb-3 w-[92vw] sm:w-96 bg-white rounded-3xl shadow-2xl border border-brand-200 overflow-hidden flex flex-col" style="height: 480px;">
+      <!-- Chat Header -->
+      <div class="bg-brand-700 text-white px-4 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-lg">🤖</div>
+          <div>
+            <div class="font-bold text-sm">StudySprout AI Tutor</div>
+            <div class="text-[11px] text-brand-100">Ask doubts in English, বাংলা, or हिन्दी</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleApiKeyBox()" title="Configure Gemini API Key" class="p-1.5 rounded-lg hover:bg-brand-600 text-xs">⚙️</button>
+          <button onclick="toggleChat(false)" class="p-1.5 rounded-lg hover:bg-brand-600 font-bold text-sm">✕</button>
+        </div>
+      </div>
+
+      <!-- Optional API Key Config Drawer -->
+      <div id="apiKeyBox" class="hidden bg-brand-50 px-4 py-2.5 border-b border-brand-200 text-xs">
+        <label class="block font-semibold text-brand-900 mb-1">Gemini API Key (Optional for live AI):</label>
+        <div class="flex gap-1.5">
+          <input type="password" id="geminiApiKeyInput" placeholder="Paste AIzaSy... key" class="flex-1 px-2.5 py-1.5 rounded-lg border border-brand-300 bg-white text-xs" />
+          <button onclick="saveGeminiKey()" class="px-3 py-1.5 bg-brand-600 text-white rounded-lg font-semibold">Save</button>
+        </div>
+      </div>
+
+      <!-- Chat Messages -->
+      <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50 text-sm">
+        <div class="bg-white border border-brand-100 rounded-2xl rounded-tl-none p-3 shadow-sm text-slate-700">
+          👋 Hi! I'm your AI Study Assistant. Ask me any question from Math, Science, Programming (C, C++, Python, Java, Excel, Web Dev), or any difficulty you're facing!
+        </div>
+      </div>
+
+      <!-- Chat Input -->
+      <form onsubmit="sendChatMessage(event)" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+        <input type="text" id="chatInput" placeholder="Type your study doubt here..." required
+          class="flex-1 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-semibold transition">
+          Send
+        </button>
+      </form>
+    </div>
+
+    <!-- Floating Trigger Button -->
+    <button onclick="toggleChat()" class="flex items-center gap-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold px-5 py-3.5 rounded-full shadow-lg hover:shadow-xl transition">
+      <span class="text-xl">🤖</span>
+      <span class="text-sm" data-i18n="chatFab">AI Doubt Solver</span>
+    </button>
+  </div>
+
+  <!-- Application Logic & Curriculum Data -->
+  <script>
+    // 1. MULTI-LANGUAGE UI DICTIONARY (English, Bengali, Hindi)
+    const I18N = {
+      en: {
+        tagline: "Learn Smart. Grow Daily.",
+        navSubjects: "Subjects",
+        navProgramming: "Programming & IT",
+        navNews: "Daily News",
+        navFeedback: "Suggestions",
+        loginBtn: "Optional Login",
+        heroBadge: "Free Study Platform • Notes, Practice, Quizzes & AI Tutor",
+        heroTitle: "Your All-in-One Study Companion for School, College & Tech",
+        heroSubtitle: "Access structured notes, practice questions, interactive quizzes, daily current affairs, and an AI Doubt Solver — completely free with optional progress sync.",
+        startLearningBtn: "Start Studying Now",
+        askAiHeroBtn: "Ask AI Doubt Solver",
+        chooseLearnerTitle: "1. Select Your Student Category",
+        chooseLearnerSub: "Subjects, notes, and quizzes automatically adapt to your level.",
+        catSchool: "School Student",
+        catSchoolDesc: "Class 1–10 & Class 11–12",
+        catCollege: "College Student",
+        catCollegeDesc: "Undergraduate (UG) & Postgraduate (PG)",
+        catOthers: "Others & Daily News",
+        catOthersDesc: "Daily Important News, Summaries & General Skills",
+        includesTag: "Includes: Notes • Practice Questions • Quiz",
+        newsSectionTitle: "Today's Important Articles & Quick Summaries",
+        newsSectionSub: "Read full articles or bulleted summaries. Switch any article between English, Bengali, and Hindi anytime.",
+        progHubTitle: "Programming, Web Development & Basic Computer Course",
+        progHubSub: "Complete notes, code examples, practice problems & quizzes for C, C++, Python, Java, JavaScript, Web Dev, Basic Computer (CPU, Word, Excel), DSA, MATLAB, Linux, Cybersecurity & AI.",
+        feedbackTitle: "Found an Error or Have a Suggestion?",
+        feedbackSub: "Help us improve StudySprout! Report any wrong answer, broken note, or request new topics.",
+        chatFab: "AI Doubt Solver"
+      },
+      bn: {
+        tagline: "স্মার্টভাবে শিখুন, প্রতিদিন এগিয়ে যান।",
+        navSubjects: "বিষয়সমূহ",
+        navProgramming: "প্রোগ্রামিং ও আইটি",
+        navNews: "দৈনিক সংবাদ",
+        navFeedback: "মতামত",
+        loginBtn: "ঐচ্ছিক লগইন",
+        heroBadge: "বিনামূল্যে শিক্ষার প্ল্যাটফর্ম • নোটস, অনুশীলন, কুইজ ও AI টিউটর",
+        heroTitle: "স্কুল, কলেজ এবং প্রযুক্তির জন্য আপনার সম্পূর্ণ স্টাডি সঙ্গী",
+        heroSubtitle: "সহজ নোটস, অনুশীলনী প্রশ্ন, কুইজ, দৈনিক গুরুত্বপূর্ণ সংবাদ এবং AI ডাউট সলভার ব্যবহার করুন সম্পূর্ণ বিনামূল্যে।",
+        startLearningBtn: "পড়াশোনা শুরু করুন",
+        askAiHeroBtn: "AI-কে প্রশ্ন করুন",
+        chooseLearnerTitle: "১. আপনার শিক্ষার্থী বিভাগ নির্বাচন করুন",
+        chooseLearnerSub: "আপনার শ্রেণি অনুযায়ী বিষয়, নোটস এবং কুইজ পরিবর্তিত হবে।",
+        catSchool: "স্কুল শিক্ষার্থী",
+        catSchoolDesc: "শ্রেণি ১–১০ এবং ১১–১২",
+        catCollege: "কলেজ শিক্ষার্থী",
+        catCollegeDesc: "স্নাতক (UG) এবং স্নাতকোত্তর (PG)",
+        catOthers: "অন্যান্য ও দৈনিক সংবাদ",
+        catOthersDesc: "দৈনিক গুরুত্বপূর্ণ খবর, সারসংক্ষেপ ও সাধারণ জ্ঞান",
+        includesTag: "অন্তর্ভুক্ত: নোটস • অনুশীলন প্রশ্ন • কুইজ",
+        newsSectionTitle: "আজকের গুরুত্বপূর্ণ নিবন্ধ এবং সংক্ষিপ্তসার",
+        newsSectionSub: "সম্পূর্ণ নিবন্ধ বা মূল পয়েন্ট পড়ুন। যেকোনো সময় ইংরেজি, বাংলা বা হিন্দি ভাষা পরিবর্তন করুন।",
+        progHubTitle: "প্রোগ্রামিং, ওয়েব ডেভেলপমেন্ট এবং বেসিক কম্পিউটার কোর্স",
+        progHubSub: "C, C++, Python, Java, JavaScript, Web Dev, Basic Computer (CPU, Word, Excel), DSA, MATLAB, Linux, Cybersecurity এবং AI-এর নোটস ও কুইজ।",
+        feedbackTitle: "কোনো ভুল চোখে পড়েছে বা পরামর্শ আছে?",
+        feedbackSub: "StudySprout উন্নত করতে সাহায্য করুন! ভুল উত্তর জানান বা নতুন বিষয়ের অনুরোধ করুন।",
+        chatFab: "AI ডাউট সলভার"
+      },
+      hi: {
+        tagline: "स्मार्ट सीखें, रोज़ आगे बढ़ें।",
+        navSubjects: "विषय",
+        navProgramming: "प्रोग्रामिंग और आईटी",
+        navNews: "दैनिक समाचार",
+        navFeedback: "सुझाव",
+        loginBtn: "वैकल्पिक लॉगिन",
+        heroBadge: "निःशुल्क अध्ययन मंच • नोट्स, अभ्यास प्रश्न, क्विज़ और AI ट्यूटर",
+        heroTitle: "स्कूल, कॉलेज और तकनीक के लिए आपका संपूर्ण अध्ययन साथी",
+        heroSubtitle: "नोट्स, अभ्यास प्रश्न, इंटरैक्टिव क्विज़, दैनिक समाचार और AI डाउट सॉल्वर का निःशुल्क उपयोग करें।",
+        startLearningBtn: "पढ़ाई शुरू करें",
+        askAiHeroBtn: "AI से अपना डाउट पूछें",
+        chooseLearnerTitle: "1. अपनी छात्र श्रेणी चुनें",
+        chooseLearnerSub: "आपके स्तर के अनुसार विषय, नोट्स और क्विज़ अपने आप बदल जाएंगे।",
+        catSchool: "स्कूल छात्र",
+        catSchoolDesc: "कक्षा 1–10 और कक्षा 11–12",
+        catCollege: "कॉलेज छात्र",
+        catCollegeDesc: "स्नातक (UG) और स्नातकोत्तर (PG)",
+        catOthers: "अन्य और दैनिक समाचार",
+        catOthersDesc: "दैनिक महत्वपूर्ण लेख, सारांश और सामान्य कौशल",
+        includesTag: "शामिल: नोट्स • अभ्यास प्रश्न • क्विज़",
+        newsSectionTitle: "आज के महत्वपूर्ण लेख और संक्षिप्त सारांश",
+        newsSectionSub: "पूरा लेख या मुख्य बिंदु पढ़ें। किसी भी लेख की भाषा अंग्रेज़ी, बंगाली या हिंदी में बदलें।",
+        progHubTitle: "प्रोग्रामिंग, वेब डेवलपमेंट और बेसिक कंप्यूटर कोर्स",
+        progHubSub: "C, C++, Python, Java, JavaScript, Web Dev, Basic Computer (CPU, Word, Excel), DSA, MATLAB, Linux, Cybersecurity और AI के नोट्स और क्विज़।",
+        feedbackTitle: "कोई त्रुटि मिली या कोई सुझाव है?",
+        feedbackSub: "StudySprout को बेहतर बनाने में मदद करें! गलत उत्तर की रिपोर्ट करें या नए विषय सुझाएं।",
+        chatFab: "AI डाउट सॉल्वर"
+      }
+    };
+
+    // 2. CURRICULUM SUBJECTS DATABASE (School 1-10, 11-12, College UG, PG)
+    const ACADEMIC_DATA = {
+      school: {
+        subLevels: [
+          { id: '1-10', label: 'Class 1–10' },
+          { id: '11-12', label: 'Class 11–12' }
+        ],
+        subjects: {
+          '1-10': [
+            {
+              id: 'sch-math-10', icon: '📐', title: 'Mathematics (Class 1–10)',
+              desc: 'Number systems, algebra, geometry, mensuration & trigonometry fundamentals.',
+              notes: [
+                { heading: '1. Quadratic Equations Standard Form', body: 'A quadratic equation in variable x is written as ax² + bx + c = 0, where a ≠ 0. The roots are found using the Quadratic Formula: x = (-b ± √(b² - 4ac)) / 2a.' },
+                { heading: '2. Pythagoras Theorem', body: 'In any right-angled triangle, the square of the hypotenuse equals the sum of the squares of the other two sides: Hypotenuse² = Base² + Perpendicular².' }
+              ],
+              practice: [
+                { q: 'Find the roots of x² - 5x + 6 = 0.', a: 'Factoring gives (x - 2)(x - 3) = 0, so x = 2 and x = 3.' },
+                { q: 'If a right triangle has base 6 cm and height 8 cm, what is the hypotenuse?', a: '√(6² + 8²) = √(36 + 64) = √100 = 10 cm.' }
+              ],
+              quiz: [
+                { q: 'What is the value of π (pi) approximately?', options: ['2.14', '3.14', '4.13', '3.41'], ans: 1 },
+                { q: 'Sum of interior angles of a triangle is:', options: ['90°', '180°', '270°', '360°'], ans: 1 }
+              ]
+            },
+            {
+              id: 'sch-sci-10', icon: '🔬', title: 'General Science (Class 1–10)',
+              desc: 'Force & motion, chemical reactions, human body systems, light & electricity.',
+              notes: [
+                { heading: '1. Photosynthesis', body: 'Green plants convert light energy into chemical energy using chlorophyll: 6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂.' },
+                { heading: '2. Ohm’s Law', body: 'At constant temperature, electric current (I) flowing through a conductor is directly proportional to voltage (V): V = I × R.' }
+              ],
+              practice: [
+                { q: 'Calculate the voltage if a current of 2A flows through a 5Ω resistor.', a: 'Using V = I × R: V = 2 × 5 = 10 Volts.' }
+              ],
+              quiz: [
+                { q: 'Which gas do plants absorb during photosynthesis?', options: ['Oxygen', 'Nitrogen', 'Carbon Dioxide', 'Hydrogen'], ans: 2 },
+                { q: 'SI unit of Electric Current is:', options: ['Volt', 'Ohm', 'Ampere', 'Watt'], ans: 2 }
+              ]
+            },
+            {
+              id: 'sch-eng-10', icon: '📚', title: 'English Grammar & Comprehension',
+              desc: 'Tenses, active-passive voice, parts of speech, essay & letter writing.',
+              notes: [
+                { heading: '1. Active vs Passive Voice', body: 'Active: Subject performs action ("The student wrote the code"). Passive: Action is received by subject ("The code was written by the student").' }
+              ],
+              practice: [
+                { q: 'Convert to Passive Voice: "She solves the puzzle."', a: '"The puzzle is solved by her."' }
+              ],
+              quiz: [
+                { q: 'Identify the adjective in: "She is a brilliant student."', options: ['She', 'brilliant', 'student', 'is'], ans: 1 }
+              ]
+            }
+          ],
+          '11-12': [
+            {
+              id: 'sch-phy-12', icon: '⚛️', title: 'Physics (Class 11–12)',
+              desc: 'Kinematics, Laws of Motion, Electrostatics, Current Electricity & Optics.',
+              notes: [
+                { heading: '1. Newton’s Second Law of Motion', body: 'The rate of change of momentum is directly proportional to the applied unbalanced force: F = ma.' },
+                { heading: '2. Coulomb’s Law', body: 'Electrostatic force between two point charges: F = k · |q₁q₂| / r², where k = 9 × 10⁹ N·m²/C².' }
+              ],
+              practice: [
+                { q: 'A 4 kg mass accelerates at 3 m/s². Find the net force.', a: 'F = m × a = 4 × 3 = 12 N.' }
+              ],
+              quiz: [
+                { q: 'Dimensional formula of Force is:', options: ['[MLT⁻²]', '[ML²T⁻²]', '[MLT⁻¹]', '[M⁰LT⁻²]'], ans: 0 }
+              ]
+            },
+            {
+              id: 'sch-chem-12', icon: '🧪', title: 'Chemistry (Class 11–12)',
+              desc: 'Atomic structure, chemical bonding, thermodynamics & organic reactions.',
+              notes: [
+                { heading: '1. Mole Concept', body: '1 mole of any substance contains Avogadro’s number of particles: 6.022 × 10²³.' }
+              ],
+              practice: [
+                { q: 'What is the molar mass of H₂O?', a: '(2 × 1) + 16 = 18 g/mol.' }
+              ],
+              quiz: [
+                { q: 'What is the pH of pure neutral water at 25°C?', options: ['0', '5', '7', '14'], ans: 2 }
+              ]
+            },
+            {
+              id: 'sch-math-12', icon: '∫', title: 'Higher Mathematics (Class 11–12)',
+              desc: 'Limits, differentiation, integration, matrices, vectors & probability.',
+              notes: [
+                { heading: '1. Power Rule of Differentiation', body: 'd/dx (xⁿ) = n · xⁿ⁻¹. Example: d/dx (x³) = 3x².' }
+              ],
+              practice: [
+                { q: 'Find the derivative of f(x) = 5x⁴ + 2x.', a: 'f\'(x) = 20x³ + 2.' }
+              ],
+              quiz: [
+                { q: 'What is d/dx (sin x)?', options: ['-cos x', 'cos x', 'tan x', '-sin x'], ans: 1 }
+              ]
+            }
+          ]
+        }
+      },
+      college: {
+        subLevels: [
+          { id: 'ug', label: 'Undergraduate (UG)' },
+          { id: 'pg', label: 'Postgraduate (PG)' }
+        ],
+        subjects: {
+          'ug': [
+            {
+              id: 'ug-dbms', icon: '🗄️', title: 'Database Management Systems (DBMS)',
+              desc: 'ER models, SQL queries, normalization (1NF–BCNF), ACID properties & indexing.',
+              notes: [
+                { heading: '1. ACID Properties in Transactions', body: 'Atomicity (all or nothing), Consistency (valid state transitions), Isolation (concurrent execution independence), Durability (committed changes persist).' },
+                { heading: '2. Normalization', body: '1NF eliminates repeating groups; 2NF removes partial dependencies; 3NF removes transitive dependencies.' }
+              ],
+              practice: [
+                { q: 'Write an SQL query to select unique departments from an Employees table.', a: 'SELECT DISTINCT department FROM Employees;' }
+              ],
+              quiz: [
+                { q: 'Which normal form eliminates transitive dependency?', options: ['1NF', '2NF', '3NF', '0NF'], ans: 2 }
+              ]
+            },
+            {
+              id: 'ug-os', icon: '⚙️', title: 'Operating Systems (UG)',
+              desc: 'Process scheduling, deadlocks, memory paging, virtual memory & file systems.',
+              notes: [
+                { heading: '1. Four Necessary Conditions for Deadlock', body: 'Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait.' }
+              ],
+              practice: [
+                { q: 'What is Thrashing in OS?', a: 'When a system spends more time swapping pages in and out of memory than executing actual instructions.' }
+              ],
+              quiz: [
+                { q: 'Which scheduling algorithm can cause starvation of long processes?', options: ['Round Robin', 'FCFS', 'Shortest Job First (SJF)', 'FIFO'], ans: 2 }
+              ]
+            },
+            {
+              id: 'ug-econ', icon: '📈', title: 'Engineering Economics & Management',
+              desc: 'Demand-supply elasticity, break-even analysis, NPV & project management.',
+              notes: [
+                { heading: '1. Break-Even Point (BEP)', body: 'BEP (Units) = Fixed Costs / (Selling Price per Unit - Variable Cost per Unit).' }
+              ],
+              practice: [
+                { q: 'Fixed cost = ₹50,000, Selling price = ₹100, Variable cost = ₹60. Find BEP.', a: '50,000 / (100 - 60) = 1,250 units.' }
+              ],
+              quiz: [
+                { q: 'At the break-even point, total profit is:', options: ['Maximum', 'Negative', 'Zero', 'Equal to Fixed Cost'], ans: 2 }
+              ]
+            }
+          ],
+          'pg': [
+            {
+              id: 'pg-ml', icon: '🧠', title: 'Advanced Machine Learning & Deep Learning',
+              desc: 'Gradient descent, backpropagation, transformers, regularization & evaluation metrics.',
+              notes: [
+                { heading: '1. Bias-Variance Tradeoff', body: 'High bias causes underfitting (model too simple); high variance causes overfitting (memorizing training noise).' }
+              ],
+              practice: [
+                { q: 'When should you prefer F1-Score over Accuracy?', a: 'When dealing with imbalanced datasets (e.g., fraud detection or rare disease diagnosis).' }
+              ],
+              quiz: [
+                { q: 'Which activation function outputs values between 0 and 1?', options: ['ReLU', 'Tanh', 'Sigmoid', 'Linear'], ans: 2 }
+              ]
+            },
+            {
+              id: 'pg-research', icon: '📑', title: 'Research Methodology & Data Analysis',
+              desc: 'Hypothesis testing, p-values, ANOVA, literature review & citation ethics.',
+              notes: [
+                { heading: '1. Null vs Alternative Hypothesis', body: 'H₀ assumes no significant effect/difference; H₁ represents the claim being tested. If p < 0.05, we typically reject H₀.' }
+              ],
+              practice: [
+                { q: 'What does a p-value of 0.01 indicate at α = 0.05?', a: 'Statistically significant evidence against the null hypothesis (reject H₀).' }
+              ],
+              quiz: [
+                { q: 'Type I error occurs when we:', options: ['Reject a true Null Hypothesis', 'Accept a false Null Hypothesis', 'Use a large sample', 'Calculate mean'], ans: 0 }
+              ]
+            }
+          ]
+        }
+      }
+    };
+
+    // 3. PROGRAMMING, WEB DEV & BASIC COMPUTER COURSE DATA
+    const PROGRAMMING_SUBJECTS = [
+      {
+        id: 'prog-basic-comp', icon: '🖥️', title: 'Basic Computer Course',
+        badge: 'CPU • Word • Excel • PPT',
+        desc: 'CPU architecture (ALU, CU), Memory, MS Word, MS Excel formulas, PowerPoint & Internet.',
+        notes: [
+          { heading: '1. What is CPU? (Central Processing Unit)', body: 'The CPU is the brain of the computer. It has three main parts: ALU (Arithmetic Logic Unit for math/logic), CU (Control Unit for directing operations), and Registers (ultra-fast temporary storage).' },
+          { heading: '2. Primary vs Secondary Memory', body: 'RAM (Volatile, temporary workspace) & ROM (Non-volatile boot firmware) are Primary Memory. Hard Drives (HDD), SSDs, and Pen Drives are Secondary Storage.' },
+          { heading: '3. MS Word Essentials', body: 'Word processor for documents. Key shortcuts: Ctrl+B (Bold), Ctrl+C (Copy), Ctrl+V (Paste), Ctrl+Z (Undo), Ctrl+S (Save), Ctrl+P (Print).' },
+          { heading: '4. MS Excel Essential Formulas', body: 'Spreadsheet software organized in Rows & Columns (Cells like A1, B2). Key formulas:\n• =SUM(A1:A10) → Adds values\n• =AVERAGE(B1:B5) → Finds mean\n• =IF(C2>=40, "Pass", "Fail") → Conditional logic\n• =VLOOKUP(ID, A2:D20, 3, FALSE) → Table lookup' }
+        ],
+        practice: [
+          { q: 'Write an Excel formula to calculate the total of cells D2 through D8.', a: '=SUM(D2:D8)' },
+          { q: 'Which component of the CPU performs addition and comparison?', a: 'ALU (Arithmetic Logic Unit).' }
+        ],
+        quiz: [
+          { q: 'Every formula in MS Excel must begin with which symbol?', options: ['#', '@', '=', '$'], ans: 2 },
+          { q: 'Which part of the CPU coordinates all hardware operations?', options: ['ALU', 'Control Unit (CU)', 'Monitor', 'Hard Disk'], ans: 1 }
+        ]
+      },
+      {
+        id: 'prog-webdev', icon: '🌐', title: 'Web Development (HTML, CSS, JS)',
+        badge: 'Frontend Stack',
+        desc: 'Semantic HTML5, responsive CSS3 Flexbox/Grid, and interactive DOM JavaScript.',
+        notes: [
+          { heading: '1. Core Trio of the Web', body: 'HTML structures the content, CSS styles the layout and colors, and JavaScript adds interactivity and logic.' },
+          { heading: '2. Sample Responsive Card Snippet', code: '<div class="card">\n  <h2>Hello Web</h2>\n  <button onclick="alert(\'Clicked!\')">Click Me</button>\n</div>' }
+        ],
+        practice: [
+          { q: 'Which CSS property turns a container into a Flexbox layout?', a: 'display: flex;' }
+        ],
+        quiz: [
+          { q: 'Which HTML tag is used to link an external JavaScript file?', options: ['<js>', '<script>', '<link>', '<style>'], ans: 1 }
+        ]
+      },
+      {
+        id: 'prog-c', icon: '©️', title: 'C Programming',
+        badge: 'Core Systems',
+        desc: 'Pointers, arrays, structures, dynamic memory allocation & file I/O.',
+        notes: [
+          { heading: '1. Structure of a C Program & Pointers', body: 'Pointers store memory addresses of variables using & (address-of) and * (dereference).', code: '#include <stdio.h>\nint main() {\n  int x = 10;\n  int *ptr = &x;\n  printf("Value: %d\\n", *ptr);\n  return 0;\n}' }
+        ],
+        practice: [
+          { q: 'What does sizeof(char) return in C?', a: '1 byte.' }
+        ],
+        quiz: [
+          { q: 'Which format specifier prints an integer in C?', options: ['%f', '%c', '%d', '%s'], ans: 2 }
+        ]
+      },
+      {
+        id: 'prog-cpp', icon: '➕', title: 'C++ Programming',
+        badge: 'OOP & STL',
+        desc: 'Classes, objects, inheritance, polymorphism, templates & Standard Template Library.',
+        notes: [
+          { heading: '1. Object-Oriented Programming & Vectors', body: 'C++ extends C with OOP pillars (Encapsulation, Inheritance, Polymorphism, Abstraction) and STL containers like std::vector.', code: '#include <iostream>\n#include <vector>\nusing namespace std;\nint main() {\n  vector<int> nums = {1, 2, 3};\n  nums.push_back(4);\n  cout << "Size: " << nums.size();\n  return 0;\n}' }
+        ],
+        practice: [
+          { q: 'Which STL container stores key-value pairs in sorted order?', a: 'std::map' }
+        ],
+        quiz: [
+          { q: 'Which operator is used for dynamic memory allocation in C++?', options: ['malloc', 'alloc', 'new', 'create'], ans: 2 }
+        ]
+      },
+      {
+        id: 'prog-python', icon: '🐍', title: 'Python Programming',
+        badge: 'Versatile & AI',
+        desc: 'Lists, dictionaries, comprehensions, functions, OOP & file handling.',
+        notes: [
+          { heading: '1. List Comprehensions & Functions', body: 'Python uses clean indentation and expressive one-liners.', code: 'squares = [x**2 for x in range(1, 6)]\nprint(squares)  # [1, 4, 9, 16, 25]' }
+        ],
+        practice: [
+          { q: 'How do you reverse a list `arr` in Python?', a: 'arr[::-1] or arr.reverse()' }
+        ],
+        quiz: [
+          { q: 'Which data type in Python is immutable?', options: ['List', 'Dictionary', 'Set', 'Tuple'], ans: 3 }
+        ]
+      },
+      {
+        id: 'prog-java', icon: '☕', title: 'Java Programming',
+        badge: 'Enterprise OOP',
+        desc: 'JVM architecture, classes, interfaces, exception handling & Collections framework.',
+        notes: [
+          { heading: '1. Java Class & Main Method', body: 'Java is platform-independent ("Write Once, Run Anywhere") via bytecode executed on the JVM.', code: 'public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hello StudySprout!");\n  }\n}' }
+        ],
+        practice: [
+          { q: 'Which keyword prevents a class from being inherited in Java?', a: 'final' }
+        ],
+        quiz: [
+          { q: 'Which keyword is used to inherit a class in Java?', options: ['implements', 'extends', 'inherits', 'super'], ans: 1 }
+        ]
+      },
+      {
+        id: 'prog-js', icon: '⚡', title: 'JavaScript (ES6+)',
+        badge: 'Modern JS',
+        desc: 'Arrow functions, promises, async/await, destructuring & array methods.',
+        notes: [
+          { heading: '1. Async/Await & Array Map', body: 'Modern ES6+ makes asynchronous API calls clean and readable.', code: 'const prices = [100, 200, 300];\nconst discounted = prices.map(p => p * 0.9);\nconsole.log(discounted); // [90, 180, 270]' }
+        ],
+        practice: [
+          { q: 'What is the difference between `===` and `==` in JS?', a: '`===` checks both value and data type (strict equality), whereas `==` performs type coercion.' }
+        ],
+        quiz: [
+          { q: 'Which array method creates a new array with elements that pass a test?', options: ['map()', 'filter()', 'forEach()', 'reduce()'], ans: 1 }
+        ]
+      },
+      {
+        id: 'prog-dsa', icon: '🌳', title: 'Data Structures & Algorithms',
+        badge: 'Interviews & Logic',
+        desc: 'Arrays, Linked Lists, Stacks, Queues, Trees, Graphs, Sorting & Big-O Complexity.',
+        notes: [
+          { heading: '1. Common Time Complexities (Big-O)', body: '• O(1): Hash Table lookup\n• O(log n): Binary Search\n• O(n): Linear Scan\n• O(n log n): Merge Sort / Quick Sort (avg)\n• O(n²): Bubble Sort' }
+        ],
+        practice: [
+          { q: 'Which data structure follows LIFO (Last In, First Out)?', a: 'Stack.' }
+        ],
+        quiz: [
+          { q: 'Worst-case time complexity of Binary Search is:', options: ['O(1)', 'O(n)', 'O(log n)', 'O(n²)'], ans: 2 }
+        ]
+      },
+      {
+        id: 'prog-matlab', icon: '📊', title: 'MATLAB',
+        badge: 'Scientific Computing',
+        desc: 'Matrix operations, plotting, signal processing & numerical simulations.',
+        notes: [
+          { heading: '1. Matrices & Plotting in MATLAB', body: 'MATLAB stands for Matrix Laboratory. Every variable is treated as an array/matrix.', code: 'x = 0:0.1:2*pi;\ny = sin(x);\nplot(x, y); title("Sine Wave");' }
+        ],
+        practice: [
+          { q: 'Which symbol suppresses command output in MATLAB?', a: 'Semicolon (;)' }
+        ],
+        quiz: [
+          { q: 'Which command clears all variables from the MATLAB workspace?', options: ['clc', 'clear', 'close all', 'delete'], ans: 1 }
+        ]
+      },
+      {
+        id: 'prog-linux', icon: '🐧', title: 'Linux & Shell Scripting',
+        badge: 'OS & DevOps',
+        desc: 'File permissions (chmod), terminal commands, grep, pipes & bash scripts.',
+        notes: [
+          { heading: '1. Essential Linux Commands', body: '• `ls -la`: List all files with permissions\n• `chmod 755 script.sh`: Set rwxr-xr-x permissions\n• `grep -rn "error" /var/log`: Search text recursively' }
+        ],
+        practice: [
+          { q: 'Which command displays the current working directory path?', a: 'pwd' }
+        ],
+        quiz: [
+          { q: 'Which command changes file ownership in Linux?', options: ['chmod', 'chown', 'chgrp', 'lsmod'], ans: 1 }
+        ]
+      },
+      {
+        id: 'prog-cyber', icon: '🛡️', title: 'Cybersecurity',
+        badge: 'Network Defense',
+        desc: 'CIA triad, cryptography, phishing defense, OWASP Top 10 & firewalls.',
+        notes: [
+          { heading: '1. The CIA Triad', body: 'Confidentiality (only authorized users access data), Integrity (data is unaltered), and Availability (systems remain accessible when needed).' }
+        ],
+        practice: [
+          { q: 'What is SQL Injection?', a: 'An attack where malicious SQL code is inserted into input fields to manipulate a backend database.' }
+        ],
+        quiz: [
+          { q: 'HTTPS secures web traffic using which protocol?', options: ['FTP', 'TLS / SSL', 'Telnet', 'SMTP'], ans: 1 }
+        ]
+      },
+      {
+        id: 'prog-ai', icon: '🤖', title: 'Artificial Intelligence (AI)',
+        badge: 'Future Tech',
+        desc: 'Search algorithms, neural networks, NLP, Generative AI & prompt engineering.',
+        notes: [
+          { heading: '1. AI vs Machine Learning vs Deep Learning', body: 'AI is the broad field of smart machines; ML learns patterns from data; Deep Learning uses multi-layered neural networks.' }
+        ],
+        practice: [
+          { q: 'What does LLM stand for in Generative AI?', a: 'Large Language Model.' }
+        ],
+        quiz: [
+          { q: 'Which learning paradigm trains an agent using rewards and penalties?', options: ['Supervised Learning', 'Unsupervised Learning', 'Reinforcement Learning', 'Clustering'], ans: 2 }
+        ]
+      }
+    ];
+
+    // 4. DAILY IMPORTANT NEWS ARTICLES WITH MULTILINGUAL SUMMARIES (EN, BN, HI)
+    const DAILY_NEWS = [
+      {
+        id: 'news-1',
+        category: 'Science & Space',
+        date: 'Updated Today',
+        currentLang: 'en',
+        content: {
+          en: {
+            title: 'ISRO Advances Next-Generation Reusable Launch Vehicle & Student Satellite Initiatives',
+            summary: [
+              'Autonomous landing trials demonstrate major cost reductions for future orbital missions.',
+              'University students across India can apply for payload slots on upcoming PSLV orbital platforms.',
+              'Reusable booster technology supports sustainable low-Earth orbit research.'
+            ],
+            full: 'Space agencies are accelerating reusable launch vehicle technologies to dramatically lower the cost of placing satellites into orbit. Alongside heavy-lift missions, student-built nanosatellites are being given dedicated orbital slots, allowing engineering and science undergraduates to test real telemetry, Earth-observation sensors, and solar power modules in space.'
+          },
+          bn: {
+            title: 'ইসরোর পরবর্তী প্রজন্মের পুনঃব্যবহারযোগ্য রকেট এবং ছাত্র স্যাটেলাইট উদ্যোগ',
+            summary: [
+              'স্বয়ংক্রিয় অবতরণ পরীক্ষা ভবিষ্যতের মহাকাশ অভিযানের খরচ উল্লেখযোগ্যভাবে কমাবে।',
+              'বিশ্ববিদ্যালয়ের শিক্ষার্থীরা আসন্ন PSLV মিশনে তাদের নিজস্ব পেলোড পাঠানোর সুযোগ পাবে।',
+              'পুনঃব্যবহারযোগ্য বুস্টার প্রযুক্তি টেকসই মহাকাশ গবেষণাকে এগিয়ে নিয়ে যাচ্ছে।'
+            ],
+            full: 'মহাকাশ গবেষণা সংস্থাগুলো কক্ষপথে স্যাটেলাইট পাঠানোর খরচ কমাতে পুনঃব্যবহারযোগ্য লঞ্চ ভেহিকেল প্রযুক্তি দ্রুত উন্নত করছে। এর পাশাপাশি কলেজ ও বিশ্ববিদ্যালয়ের শিক্ষার্থীদের তৈরি ন্যানো-স্যাটেলাইটগুলোকে মহাকাশে পরীক্ষার বিশেষ সুযোগ দেওয়া হচ্ছে।'
+          },
+          hi: {
+            title: 'इसरो की अगली पीढ़ी के रीयूजेबल लॉन्च व्हीकल और छात्र सैटेलाइट पहल में बड़ी प्रगति',
+            summary: [
+              'स्वायत्त लैंडिंग परीक्षणों से भविष्य के अंतरिक्ष मिशनों की लागत में भारी कमी आएगी।',
+              'विश्वविद्यालय के छात्र आगामी PSLV मिशनों में अपने पेलोड भेजने के लिए आवेदन कर सकते हैं।',
+              'रीयूजेबल बूस्टर तकनीक टिकाऊ अंतरिक्ष अनुसंधान को बढ़ावा दे रही है।'
+            ],
+            full: 'अंतरिक्ष एजेंसियां कक्षा में उपग्रह स्थापित करने की लागत को कम करने के लिए रीयूजेबल लॉन्च व्हीकल तकनीक को तेजी से आगे बढ़ा रही हैं। इसके साथ ही, कॉलेज के छात्रों द्वारा निर्मित नैनो-सैटेलाइट्स को अंतरिक्ष में परीक्षण के लिए विशेष अवसर प्रदान किए जा रहे हैं।'
+          }
+        }
+      },
+      {
+        id: 'news-2',
+        category: 'AI & Education',
+        date: 'Updated Today',
+        currentLang: 'en',
+        content: {
+          en: {
+            title: 'Multilingual AI Tutoring Tools Bridge Rural-Urban Learning Gaps for Students',
+            summary: [
+              'Students learning in regional languages like Bengali and Hindi show 35% faster concept retention.',
+              'Interactive doubt-solving assistants help learners practice coding and math step-by-step.',
+              'Open digital study repositories reduce dependence on expensive coaching.'
+            ],
+            full: 'Recent education studies highlight that providing study notes, current affairs, and AI tutoring in a student’s native language significantly improves comprehension and confidence. Platforms combining structured syllabus notes with instant multilingual doubt resolution are helping school and college learners master STEM subjects at their own pace.'
+          },
+          bn: {
+            title: 'বহুভাষিক AI টিউটর টুল শিক্ষার্থীদের শেখার ব্যবধান দূর করছে',
+            summary: [
+              'বাংলা ও হিন্দির মতো মাতৃভাষায় পড়াশোনা করলে শিক্ষার্থীদের বিষয় বোঝার গতি ৩৫% বৃদ্ধি পায়।',
+              'ইন্টারেক্টিভ ডাউট-সলভার শিক্ষার্থীদের ধাপে ধাপে গণিত ও প্রোগ্রামিং শিখতে সাহায্য করে।',
+              'বিনামূল্যে ডিজিটাল নোটস ব্যয়বহুল কোচিংয়ের ওপর নির্ভরতা কমায়।'
+            ],
+            full: 'সাম্প্রতিক শিক্ষাবিষয়ক গবেষণায় দেখা গেছে যে শিক্ষার্থীদের নিজস্ব ভাষায় স্টাডি নোটস এবং AI টিউটর সুবিধা দিলে কঠিন বিষয়গুলো অনেক সহজে আয়ত্ত করা যায়। এটি স্কুল ও কলেজের শিক্ষার্থীদের আত্মবিশ্বাস বাড়াতে গুরুত্বপূর্ণ ভূমিকা রাখছে।'
+          },
+          hi: {
+            title: 'बहुभाषी AI ट्यूटर टूल्स छात्रों के बीच सीखने की खाई को पाट रहे हैं',
+            summary: [
+              'बंगाली और हिंदी जैसी क्षेत्रीय भाषाओं में पढ़ने वाले छात्रों की समझ 35% तेजी से बढ़ती है।',
+              'इंटरैक्टिव डाउट-सॉल्विंग असिस्टेंट छात्रों को गणित और कोडिंग चरण-दर-चरण सिखाते हैं।',
+              'निःशुल्क डिजिटल अध्ययन सामग्री महंगी कोचिंग पर निर्भरता कम करती है।'
+            ],
+            full: 'हाल के शैक्षिक अध्ययनों से पता चलता है कि छात्रों को उनकी मातृभाषा में अध्ययन नोट्स और AI ट्यूटरिंग प्रदान करने से कठिन विषयों की समझ और आत्मविश्वास में उल्लेखनीय सुधार होता है।'
+          }
+        }
+      },
+      {
+        id: 'news-3',
+        category: 'Economy & Green Tech',
+        date: 'Updated Today',
+        currentLang: 'en',
+        content: {
+          en: {
+            title: 'Global Renewable Energy Capacity Hits Record Milestone Driven by Solar Microgrids',
+            summary: [
+              'Solar and wind installations accounted for over 80% of new global power capacity.',
+              'Battery storage costs dropped by 18%, accelerating clean energy adoption in campuses.',
+              'New green-tech engineering roles are expanding across power electronics and AI grid management.'
+            ],
+            full: 'Clean energy expansion reached a historic benchmark this year as falling solar panel and lithium-iron-phosphate battery costs enabled universities, hospitals, and rural communities to deploy independent solar microgrids. For students in electrical engineering and environmental science, grid automation is emerging as a top career domain.'
+          },
+          bn: {
+            title: 'সৌর মাইক্রোগ্রিডের হাত ধরে বিশ্বব্যাপী নবায়নযোগ্য জ্বালানি নতুন মাইলফলক স্পর্শ করেছে',
+            summary: [
+              'নতুন বৈশ্বিক বিদ্যুৎ ক্ষমতার ৮০%-এর বেশি এসেছে সৌর ও বায়ু শক্তি থেকে।',
+              'ব্যাটারি স্টোরেজের খরচ ১৮% কমে যাওয়ায় শিক্ষা প্রতিষ্ঠানগুলোতে সোলার ব্যবহার বাড়ছে।',
+              'পাওয়ার ইলেকট্রনিক্স ও স্মার্ট গ্রিড ম্যানেজমেন্টে নতুন কর্মসংস্থানের সুযোগ তৈরি হচ্ছে।'
+            ],
+            full: 'সৌর প্যানেল এবং ব্যাটারি স্টোরেজের খরচ কমে আসায় বিশ্বজুড়ে নবায়নযোগ্য জ্বালানির ব্যবহার রেকর্ড উচ্চতায় পৌঁছেছে। ইঞ্জিনিয়ারিং ও বিজ্ঞান শিক্ষার্থীদের জন্য গ্রিন টেকনোলজি একটি অত্যন্ত সম্ভাবনাময় ক্ষেত্র হয়ে উঠছে।'
+          },
+          hi: {
+            title: 'सोलर माइक्रोग्रिड की बदौलत वैश्विक नवीकरणीय ऊर्जा क्षमता ने बनाया नया रिकॉर्ड',
+            summary: [
+              'नई वैश्विक बिजली क्षमता में 80% से अधिक हिस्सेदारी सौर और पवन ऊर्जा की रही।',
+              'बैटरी स्टोरेज की लागत 18% कम होने से संस्थानों में स्वच्छ ऊर्जा का उपयोग बढ़ा है।',
+              'पावर इलेक्ट्रॉनिक्स और स्मार्ट ग्रिड प्रबंधन में नए करियर अवसर तेजी से बढ़ रहे हैं।'
+            ],
+            full: 'सौर पैनल और बैटरी भंडारण की घटती लागत के कारण स्वच्छ ऊर्जा के विस्तार ने इस वर्ष एक ऐतिहासिक मील का पत्थर हासिल किया है। इंजीनियरिंग और विज्ञान के छात्रों के लिए ग्रीन टेक्नोलॉजी एक प्रमुख करियर क्षेत्र बनकर उभर रहा है।'
+          }
+        }
+      }
+    ];
+
+    // 5. STATE MANAGEMENT
+    let state = {
+      lang: localStorage.getItem('ss_lang') || 'en',
+      userType: 'school',
+      subLevel: '1-10',
+      activeSubject: null,
+      activeSubjectTab: 'notes',
+      activeNewsId: null,
+      user: JSON.parse(localStorage.getItem('ss_user') || 'null'),
+      completedNotes: JSON.parse(localStorage.getItem('ss_completed') || '[]'),
+      quizScores: JSON.parse(localStorage.getItem('ss_scores') || '{}'),
+      geminiKey: localStorage.getItem('ss_gemini_key') || ''
+    };
+
+    // 6. INITIALIZATION
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTranslations();
+      selectUserType('school');
+      renderProgrammingGrid();
+      renderNewsGrid();
+      updateAuthUI();
+      updateProgressUI();
+      if (state.geminiKey) {
+        document.getElementById('geminiApiKeyInput').value = state.geminiKey;
+      }
+    });
+
+    // 7. LANGUAGE SWITCHING
+    function setSiteLanguage(lang) {
+      state.lang = lang;
+      localStorage.setItem('ss_lang', lang);
+      document.getElementById('navLangSelect').value = lang;
+      applyTranslations();
+    }
+
+    function applyTranslations() {
+      const dict = I18N[state.lang] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+
+    // 8. CATEGORY & SUBJECT RENDERING
+    function selectUserType(type) {
+      state.userType = type;
+
+      // Highlight active category card
+      ['school', 'college', 'others'].forEach(t => {
+        const card = document.getElementById(`tab-${t}`);
+        if (t === type) {
+          card.classList.add('border-brand-600', 'bg-brand-50', 'shadow-sm');
+          card.classList.remove('border-slate-200', 'bg-white');
+        } else {
+          card.classList.remove('border-brand-600', 'bg-brand-50', 'shadow-sm');
+          card.classList.add('border-slate-200', 'bg-white');
+        }
+      });
+
+      const subContainer = document.getElementById('subLevelContainer');
+      const subjectsSection = document.getElementById('subjectsSection');
+      const newsSection = document.getElementById('others-news');
+
+      if (type === 'others') {
+        subContainer.innerHTML = '';
+        subjectsSection.classList.add('hidden');
+        newsSection.classList.remove('hidden');
+        renderNewsGrid();
+        return;
+      }
+
+      subjectsSection.classList.remove('hidden');
+      newsSection.classList.add('hidden');
+
+      const levels = ACADEMIC_DATA[type].subLevels;
+      if (!levels.some(l => l.id === state.subLevel)) {
+        state.subLevel = levels[0].id;
+      }
+
+      subContainer.innerHTML = levels.map(l => `
+        <button onclick="selectSubLevel('${l.id}')"
+          class="px-5 py-2 rounded-full text-sm font-bold transition ${
+            state.subLevel === l.id
+              ? 'bg-brand-600 text-white shadow-sm'
+              : 'bg-brand-50 text-brand-800 hover:bg-brand-100 border border-brand-200'
+          }">
+          ${l.label}
+        </button>
+      `).join('');
+
+      renderSubjectsGrid();
+    }
+
+    function selectSubLevel(levelId) {
+      state.subLevel = levelId;
+      selectUserType(state.userType);
+    }
+
+    function renderSubjectsGrid() {
+      const list = ACADEMIC_DATA[state.userType].subjects[state.subLevel] || [];
+      const levelLabel = ACADEMIC_DATA[state.userType].subLevels.find(l => l.id === state.subLevel)?.label || '';
+      document.getElementById('subjectsHeading').textContent = `Subjects for ${levelLabel}`;
+
+      const grid = document.getElementById('subjectsGrid');
+      grid.innerHTML = list.map(sub => createSubjectCardHTML(sub, levelLabel)).join('');
+    }
+
+    function renderProgrammingGrid() {
+      const query = (document.getElementById('progSearch')?.value || '').toLowerCase();
+      const filtered = PROGRAMMING_SUBJECTS.filter(s =>
+        s.title.toLowerCase().includes(query) ||
+        s.desc.toLowerCase().includes(query) ||
+        (s.badge && s.badge.toLowerCase().includes(query))
+      );
+
+      const grid = document.getElementById('programmingGrid');
+      grid.innerHTML = filtered.map(sub => createSubjectCardHTML(sub, sub.badge || 'Programming')).join('');
+    }
+
+    function createSubjectCardHTML(sub, tag) {
+      const isDone = state.completedNotes.includes(sub.id);
+      return `
+        <div onclick="openSubjectModal('${sub.id}')"
+          class="cursor-pointer group bg-white border border-slate-200 hover:border-brand-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-3xl">${sub.icon}</span>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${isDone ? 'bg-brand-100 text-brand-800' : 'bg-slate-100 text-slate-600'}">
+                ${isDone ? '✓ Completed' : tag}
+              </span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-lg mt-3 group-hover:text-brand-700 transition">${sub.title}</h4>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${sub.desc}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brand-700">
+            <span>📖 Notes • ✍️ Practice • 🏆 Quiz</span>
+            <span class="group-hover:translate-x-1 transition">Open →</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 9. SUBJECT MODAL (NOTES, PRACTICE QUESTIONS, QUIZ)
+    function findSubjectById(id) {
+      for (const cat of ['school', 'college']) {
+        for (const lvl of Object.keys(ACADEMIC_DATA[cat].subjects)) {
+          const found = ACADEMIC_DATA[cat].subjects[lvl].find(s => s.id === id);
+          if (found) return found;
+        }
+      }
+      return PROGRAMMING_SUBJECTS.find(s => s.id === id);
+    }
+
+    function openSubjectModal(subId) {
+      const sub = findSubjectById(subId);
+      if (!sub) return;
+      state.activeSubject = sub;
+      state.activeSubjectTab = 'notes';
+
+      document.getElementById('modalSubjectIcon').textContent = sub.icon;
+      document.getElementById('modalSubjectTitle').textContent = sub.title;
+      document.getElementById('modalSubjectMeta').textContent = sub.desc;
+      document.getElementById('subjectModal').classList.remove('hidden');
+      switchSubjectTab('notes');
+    }
+
+    function closeSubjectModal() {
+      document.getElementById('subjectModal').classList.add('hidden');
+    }
+
+    function switchSubjectTab(tab) {
+      state.activeSubjectTab = tab;
+      ['notes', 'practice', 'quiz'].forEach(t => {
+        const btn = document.getElementById(`subTab-${t}`);
+        if (t === tab) {
+          btn.classList.add('border-brand-600', 'text-brand-700', 'font-bold');
+          btn.classList.remove('border-transparent', 'text-slate-500');
+        } else {
+          btn.classList.remove('border-brand-600', 'text-brand-700', 'font-bold');
+          btn.classList.add('border-transparent', 'text-slate-500');
+        }
+      });
+
+      const sub = state.activeSubject;
+      const body = document.getElementById('modalSubjectBody');
+
+      if (tab === 'notes') {
+        const isCompleted = state.completedNotes.includes(sub.id);
+        body.innerHTML = `
+          ${sub.notes.map(n => `
+            <div class="bg-brand-50/50 border border-brand-100 rounded-2xl p-5">
+              <h4 class="font-bold text-slate-900 text-base">${n.heading}</h4>
+              ${n.body ? `<p class="text-sm text-slate-700 mt-2 whitespace-pre-line leading-relaxed">${n.body}</p>` : ''}
+              ${n.code ? `<pre class="code-block mt-3"><code>${escapeHtml(n.code)}</code></pre>` : ''}
+            </div>
+          `).join('')}
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button onclick="askAiAboutTopic('${escapeAttr(sub.title)}')" class="text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-4 py-2.5 rounded-xl transition">
+              🤖 Need deeper explanation? Ask AI Tutor
+            </button>
+            <button onclick="toggleMarkComplete('${sub.id}')" class="px-5 py-2.5 rounded-xl text-xs font-bold transition ${
+              isCompleted ? 'bg-slate-200 text-slate-700' : 'bg-brand-600 hover:bg-brand-700 text-white'
+            }">
+              ${isCompleted ? '✓ Marked as Completed' : 'Mark Notes as Completed'}
+            </button>
+          </div>
+        `;
+      } else if (tab === 'practice') {
+        body.innerHTML = sub.practice.map((item, idx) => `
+          <div class="border border-slate-200 rounded-2xl p-5 bg-white">
+            <div class="font-bold text-slate-900 text-sm">Q${idx + 1}. ${item.q}</div>
+            <details class="mt-3">
+              <summary class="cursor-pointer text-xs font-bold text-brand-700 hover:underline">Show Step-by-Step Answer</summary>
+              <div class="mt-2 p-3 rounded-xl bg-brand-50 text-slate-800 text-sm border border-brand-100">${item.a}</div>
+            </details>
+            <button onclick="askAiAboutTopic('${escapeAttr(item.q)}')" class="mt-3 text-[11px] font-semibold text-slate-500 hover:text-brand-700">
+              🤖 Ask AI to explain this question
+            </button>
+          </div>
+        `).join('');
+      } else if (tab === 'quiz') {
+        body.innerHTML =
